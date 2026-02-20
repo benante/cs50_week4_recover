@@ -28,30 +28,27 @@ int main(int argc, char *argv[])
 
     // Create count for img filename and bool to detect whether an img is found
     int fNameCount = 0;
-    bool imgHeader = false;
+    bool imgSequence = false;
 
+    // Initiate file pointer IMG;
     FILE *img = NULL;
     while (fread(buffer, sizeof(uint8_t), IMGBYTE, file) == IMGBYTE)
     {
         // Create filename
         char filename[8];
 
-        // Initiate file pointer IMG;
-
         if (isJPG(buffer))
         {
             // Create string file name for the img file
             sprintf(filename, "%03i.jpg", fNameCount);
-            // Switch bool: from now on we' ll have a sequence of images
-            imgHeader = true;
+            // Switch bool: from now on there's a contiguous sequence of images
+            imgSequence = true;
 
             // Case first img
             if (fNameCount == 0)
             {
-                // Create new img file and store all the information in it
+                // Create the first img file
                 img = fopen(filename, "w");
-                fNameCount++;
-                fwrite(buffer, sizeof(uint8_t), IMGBYTE, img);
             }
             // Case not first img
             else
@@ -59,17 +56,20 @@ int main(int argc, char *argv[])
                 // Close the previous img file and open a new one
                 fclose(img);
                 img = fopen(filename, "w");
-                fNameCount++;
-                fwrite(buffer, sizeof(uint8_t), IMGBYTE, img);
             }
+            // Write data from buffer to img, increase count for img name
+            fwrite(buffer, sizeof(uint8_t), IMGBYTE, img);
+            fNameCount++;
         }
-        // If first img is detected with bool, continue storing data into img file (already open img file)
-        else if (imgHeader)
+        // Write data on img file already open
+        else if (imgSequence)
         {
             fwrite(buffer, sizeof(uint8_t), IMGBYTE, img);
         }
     }
 
+    // Once while loop is done with fread(), close the last open img and the whole file
+    fclose(img);
     fclose(file);
 }
 
