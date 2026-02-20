@@ -30,18 +30,13 @@ int main(int argc, char *argv[])
     int fNameCount = 0;
     bool imgHeader = false;
 
+    FILE *img = NULL;
     while (fread(buffer, sizeof(uint8_t), IMGBYTE, file) == IMGBYTE)
     {
         // Create filename
         char filename[8];
-        if (filename == NULL)
-        {
-            printf("Filename not working\n");
-            return 3;
-        }
 
         // Initiate file pointer IMG;
-        FILE *img;
 
         if (isJPG(buffer))
         {
@@ -68,7 +63,7 @@ int main(int argc, char *argv[])
                 fwrite(buffer, sizeof(uint8_t), IMGBYTE, img);
             }
         }
-        // If first img is detected with bool, continue storing data into img file
+        // If first img is detected with bool, continue storing data into img file (already open img file)
         else if (imgHeader)
         {
             fwrite(buffer, sizeof(uint8_t), IMGBYTE, img);
